@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运营大师之路 - 20题面试精修版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #a855f7;
+            --accent: #f43f5e;
+            --bg: #0f172a;
+        }
+        body {
+            font-family: 'Inter', 'PingFang SC', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .step-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .step-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+        .nav-active {
+            color: var(--primary);
+            position: relative;
+        }
+        .nav-active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: var(--primary);
+        }
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        .analysis-detail-card {
+            border-left: 4px solid var(--primary);
+        }
+        /* FAQ Interaction */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .faq-item.active .faq-answer {
+            max-height: 1000px;
+        }
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-28">
+
+    <div id="app" class="max-w-md mx-auto relative min-h-screen">
+        
+        <!-- Header -->
+        <header class="p-8 pb-12 pt-10 bg-white rounded-b-[3rem] shadow-sm relative overflow-hidden border-b border-gray-50">
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-indigo-100 rounded-full blur-3xl opacity-50"></div>
+            
+            <div class="relative z-10">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h1 class="text-3xl font-black tracking-tight gradient-text">运营专家之路</h1>
+                        <p class="text-gray-400 text-sm mt-1 font-medium italic">Master User Operations</p>
+                    </div>
+                    <div class="relative w-16 h-16">
+                        <svg class="w-16 h-16">
+                            <circle class="text-gray-100" stroke-width="4" stroke="currentColor" fill="transparent" r="28" cx="32" cy="32"/>
+                            <circle id="headerProgress" class="text-indigo-500 progress-ring-circle" stroke-width="4" stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round" stroke="currentColor" fill="transparent" r="28" cx="32" cy="32"/>
+                        </svg>
+                        <span id="percentLabel" class="absolute inset-0 flex items-center justify-center text-xs font-bold">0%</span>
+                    </div>
+                </div>
+                
+                <div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+                    <div class="bg-indigo-50 text-indigo-600 px-3 py-1 rounded-full text-[10px] font-bold flex-shrink-0"># 数据驱动</div>
+                    <div class="bg-purple-50 text-purple-600 px-3 py-1 rounded-full text-[10px] font-bold flex-shrink-0"># 20题面经</div>
+                    <div class="bg-rose-50 text-rose-600 px-3 py-1 rounded-full text-[10px] font-bold flex-shrink-0"># 策略大师</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main id="mainContent" class="px-6 -mt-6">
+            <!-- Content injected via JS -->
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[92%] max-w-sm glass-card rounded-3xl shadow-2xl py-4 px-6 flex justify-between items-center z-50">
+            <button onclick="router('home')" id="nav-home" class="nav-item flex flex-col items-center nav-active">
+                <i class="fas fa-map-marked-alt text-lg"></i>
+                <span class="text-[9px] font-bold mt-1 uppercase tracking-wider">学习</span>
+            </button>
+            <button onclick="router('dictionary')" id="nav-dictionary" class="nav-item flex flex-col items-center text-gray-300">
+                <i class="fas fa-spell-check text-lg"></i>
+                <span class="text-[9px] font-bold mt-1 uppercase tracking-wider">Wiki</span>
+            </button>
+            <button onclick="router('analysis')" id="nav-analysis" class="nav-item flex flex-col items-center text-gray-300">
+                <i class="fas fa-chart-line text-lg"></i>
+                <span class="text-[9px] font-bold mt-1 uppercase tracking-wider">数据</span>
+            </button>
+            <button onclick="router('interview')" id="nav-interview" class="nav-item flex flex-col items-center text-gray-300">
+                <i class="fas fa-graduation-cap text-lg"></i>
+                <span class="text-[9px] font-bold mt-1 uppercase tracking-wider">面试</span>
+            </button>
+            <button onclick="router('profile')" id="nav-profile" class="nav-item flex flex-col items-center text-gray-300">
+                <i class="fas fa-user-astronaut text-lg"></i>
+                <span class="text-[9px] font-bold mt-1 uppercase tracking-wider">我的</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modal Overlay -->
+    <div id="modalOverlay" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100] hidden flex items-end justify-center">
+        <div id="modalContent" class="bg-white w-full max-w-md rounded-t-[2.5rem] p-8 pb-12 translate-y-full transition-transform duration-300 shadow-2xl overflow-y-auto no-scrollbar max-h-[90vh]">
+            <!-- Modal data injected here -->
+        </div>
+    </div>
+
+    <script>
+        // --- DATA HUB ---
+        const stages = [
+            {
+                id: 1, title: "第一阶段：破冰之旅", level: "小白起步", desc: "建立上帝视角，看清运营全貌", icon: "fa-rocket", color: "from-blue-500 to-cyan-400",
+                topics: [
+                    { name: "用户运营到底在做啥？", detail: "简单说：让用户爱上产品，留下来、花钱、还推荐给朋友。我们是产品与用户间的‘粘合剂’。" },
+                    { name: "AARRR 模型（海盗模型）", detail: "核心增长链路：1. 获取(Acquisition) 2. 激活(Activation) 3. 留存(Retention) 4. 变现(Revenue) 5. 传播(Referral)。" }
+                ]
+            },
+            {
+                id: 2, title: "第二阶段：数据捕手", level: "进阶玩家", desc: "拒绝拍脑袋，用数字驱动业务", icon: "fa-filter", color: "from-indigo-500 to-purple-500",
+                topics: [
+                    { name: "核心数据指标解析", detail: "**DAU**：日活；**PV/UV**：流量指标；**ROI**：投产比；**ARPU**：单用户平均收入。" },
+                    { name: "留存与漏斗分析", detail: "漏斗看流失，同期群(Cohort)看留存。找出用户在哪个环节‘逃跑’了。" }
+                ]
+            },
+            {
+                id: 3, title: "第三阶段：策略专家", level: "资深运营", desc: "掌握用户心理学，玩转精细化策略", icon: "fa-brain", color: "from-fuchsia-500 to-pink-500",
+                topics: [
+                    { name: "RFM 用户分层模型", detail: "Recency, Frequency, Monetary。把用户按价值精准归类，差异化发券或推送。" },
+                    { name: "社群与私域运营", detail: "建立信任，挖掘超级用户。私域不是发广告，是提供专属价值和服务。" }
+                ]
+            },
+            {
+                id: 4, title: "第四阶段：增长领袖", level: "运营专家", desc: "构建商业闭环，驱动规模化增长", icon: "fa-crown", color: "from-amber-400 to-orange-500",
+                topics: [
+                    { name: "北极星指标(NSM)", detail: "全公司统一的‘灵魂指标’。比如外卖平台可能是‘订单量’而非‘注册量’。" },
+                    { name: "商业化闭环设计", detail: "平衡用户体验与赚钱。设计会员体系、广告逻辑或增值服务。" }
+                ]
+            }
+        ];
+
+        const dictionary = [
+            { term: "LTV", definition: "Life Time Value。用户生命周期总价值，即一个用户这辈子能让你赚多少钱。" },
+            { term: "CAC", definition: "Customer Acquisition Cost。获取一个新用户的平均营销成本。" },
+            { term: "留存率", definition: "核心生命线。通常关注次日、7日、30日留存。留存低，拉新就是‘漏水’。" },
+            { term: "埋点", definition: "在产品特定位置记录用户行为的代码。没有埋点就没有数据分析。" },
+            { term: "GMV", definition: "成交总额。包括未付款、退款的订单，是衡量电商规模的核心。" },
+            { term: "MAU", definition: "月活跃用户数。衡量产品广度的重要指标。" }
+        ];
+
+        const interviewData = [
+            { q: "如果留存率突然下跌，你会如何分析？", a: "三步走：1. **查内部**（新版本Bug、活动到期、服务器波动）；2. **拆维度**（按渠道、机型、地域、新老用户拆解，定位特定流失群体）；3. **看外部**（竞品动作、政策变化、节假日影响）。" },
+            { q: "如何定义产品的‘核心用户’？", a: "核心用户是**高频使用核心价值功能**的用户。需结合RFM模型：近30天内有关键动作（如下单、发帖、听歌）且频次在平均值以上的前20%用户。" },
+            { q: "0预算如何做拉新？", a: "核心是‘存量带增量’：1. **老带新裂变**（拼团、邀请奖励）；2. **爆款内容**（小红书、抖音、视频号内容引流）；3. **异业互换**（与目标用户重叠但不竞争的平台互换资源）。" },
+            { q: "如何提高社群的活跃度？", a: "1. **价值驱动**：提供独家资讯、优惠或专业解答；2. **角色分工**：培养KOL/KOC带动气氛；3. **固定节奏**：每日话题、周三特惠、互动游戏，形成用户习惯。" },
+            { q: "描述一次失败的活动，你学到了什么？", a: "重点在于**复盘逻辑**：说明当时的目标、实际数据、偏差原因（是激励太低？还是门槛太高？）。结论应强调‘数据监控’和‘预热测试’的重要性。" },
+            { q: "新产品上线，如何获取前1000个种子用户？", a: "1. **创始人朋友圈/私域**；2. **垂直社区渗透**（知乎、豆瓣、即刻）；3. **定向邀请码**（营造稀缺感）；4. **KOL精准派单/互推**。" },
+            { q: "内容运营和用户运营的区别是什么？", a: "内容运营侧重**内容的生产、分发和消费效率**（让用户看）；用户运营侧重**人与产品的关系维护、全生命周期管理**（让用户留下来）。两者相辅相成。" },
+            { q: "如何应对突发的舆情危机？", a: "1. **速度第一**：2小时内响应；2. **态度诚恳**：不推诿，说明原因；3. **补偿方案**：给受损用户具体补偿；4. **后续反馈**：公布整改结果。" },
+            { q: "你如何评估一次活动的好坏？", a: "对比**目标达成率**（KPI）。还要看：1. **投入产出比(ROI)**；2. **关键漏斗转化率**；3. **后续留存表现**（是否是一次性收割）；4. **品牌溢价/传播力**。" },
+            { q: "如何让沉睡用户‘起死回生’？", a: "1. **分层召回**：不要全量推。2. **场景唤醒**：利用他感兴趣的‘点’（如：降价通知、好友动态）。3. **利益诱惑**：大额复购券。4. **更换触达渠道**（短信、Push、私信等组合）。" },
+            { q: "什么是北极星指标？为什么重要？", a: "北极星指标是公司现阶段**唯一最重要的指标**。它能统一全员目标，确保大家都在做对业务增长最有价值的事，避免部门之间的‘无效忙碌’。" },
+            { q: "A/B测试的核心逻辑是什么？", a: "在**单一变量原则**下，将用户随机分成两组，对比不同方案（如文案A vs 文案B）的数据差异，通过小规模试验寻找最优解，降低决策风险。" },
+            { q: "如何策划一场病毒式传播？", a: "1. **低门槛**；2. **强利诱**（红包、实物、特权）；3. **社交货币**（好玩、炫耀、认同感）；4. **闭环路径**（分享-点击-参与-再分享）。" },
+            { q: "如果你是XX产品的运营，你觉得它最大的问题是什么？", a: "建议提前准备。从**产品体验、用户激励、竞争壁垒、商业化路径**四个维度中挑一个切入，给出具体、可执行的优化建议，而非纯吐槽。" },
+            { q: "怎么判断一个用户即将流失？", a: "通过**数据预警**：访问频次下降、停留时长缩短、关键功能使用率降低、签到中断等。需要建立‘流失预测模型’提前干预。" },
+            { q: "你常用的运营工具有哪些？", a: "数据分析（神策、GrowingIO、Excel）；设计（Canva、稿定）；效率（飞书、Notion）；排版（135编辑器、秀米）。关键要说出这些工具如何提升了你的效率。" },
+            { q: "如何说服产品经理改功能？", a: "1. **拿数据说话**（转化率低、投诉多）；2. **拿竞品说话**（别人家做得很顺滑）；3. **拿用户原话说话**（录屏、截图）；4. **站在产研成本上沟通**。" },
+            { q: "你认为运营的底层思维是什么？", a: "1. **用户思维**（换位思考）；2. **数据思维**（客观依据）；3. **闭环思维**（有始有终）；4. **增长思维**（目标导向）。" },
+            { q: "如何进行用户分层（RFM之外的方法）？", a: "1. **生命周期维度**（新手、成长、沉默）；2. **行为偏好维度**（内容消费型、纯购物型）；3. **社会属性维度**（学生、白领、宝妈）。" },
+            { q: "你的职业规划是什么？", a: "结合面试岗位的层级。从**‘单兵作战能力提升’到‘运营体系构建’，再到‘商业化增长决策’**。强调你愿意与公司共同成长的决心。" }
+        ];
+
+        const dataDetails = {
+            persona: {
+                title: "用户画像深度教学", subtitle: "给用户画一张相",
+                sections: [
+                    { h: "三要素", p: "1. **属性**（谁）；2. **行为**（做了啥）；3. **偏好**（爱啥）。" },
+                    { h: "标签化", p: "给每个用户打标：‘深夜购物狂’、‘极度价格敏感’、‘二次元爱好者’。" }
+                ]
+            },
+            funnel: {
+                title: "转化漏斗诊断", subtitle: "找出钱在哪里丢了",
+                sections: [
+                    { h: "三步诊断法", p: "1. **看转化率**找短板；2. **做假设**找原因；3. **测方案**捡回流失。" }
+                ]
+            }
+        };
+
+        // --- CORE LOGIC ---
+        let completed = new Set(JSON.parse(localStorage.getItem('userOps_full_progress_v2') || '[]'));
+
+        function router(page) {
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('nav-active');
+                el.classList.add('text-gray-300');
+            });
+            const activeNav = document.getElementById(`nav-${page}`);
+            if(activeNav) {
+                activeNav.classList.add('nav-active');
+                activeNav.classList.remove('text-gray-300');
+            }
+
+            switch(page) {
+                case 'home': renderHome(); break;
+                case 'dictionary': renderDictionary(); break;
+                case 'analysis': renderAnalysis(); break;
+                case 'interview': renderInterview(); break;
+                case 'profile': renderProfile(); break;
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderHome() {
+            const content = document.getElementById('mainContent');
+            let html = `<div class="space-y-6 pt-2">`;
+            stages.forEach(s => {
+                const isDone = completed.has(s.id);
+                html += `
+                    <div class="step-card bg-white p-6 rounded-[2.5rem] shadow-sm border border-gray-100 flex items-center relative" onclick="openModal(${s.id})">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${s.color} text-white flex items-center justify-center text-xl shadow-lg mr-5">
+                            <i class="fas ${s.icon}"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <span class="text-[10px] font-black uppercase text-gray-400 tracking-widest">${s.level}</span>
+                            <h3 class="text-lg font-bold text-gray-800">${s.title}</h3>
+                            <p class="text-xs text-gray-400 mt-1 leading-tight">${s.desc}</p>
+                        </div>
+                        <div>${isDone ? '<i class="fas fa-check-circle text-green-500 text-xl"></i>' : '<i class="fas fa-chevron-right text-gray-200"></i>'}</div>
+                    </div>
+                `;
+            });
+            content.innerHTML = html + "</div>";
+        }
+
+        function renderDictionary() {
+            const content = document.getElementById('mainContent');
+            let html = `<div class="pt-2 animate-slide-up"><h2 class="text-xl font-bold mb-4">运营 Wiki</h2><div class="grid gap-3">`;
+            dictionary.forEach(d => {
+                html += `<div class="bg-white p-5 rounded-3xl border border-gray-100 shadow-sm"><span class="text-indigo-600 font-black text-sm uppercase">${d.term}</span><p class="text-xs text-gray-500 mt-1 leading-relaxed">${d.definition}</p></div>`;
+            });
+            content.innerHTML = html + "</div></div>";
+        }
+
+        function renderAnalysis() {
+            const content = document.getElementById('mainContent');
+            content.innerHTML = `
+                <div class="pt-2 animate-slide-up">
+                    <h2 class="text-xl font-bold mb-4">数据驱动实验室</h2>
+                    <div class="bg-indigo-600 text-white p-8 rounded-[3rem] shadow-xl mb-6 flex justify-between items-end relative overflow-hidden">
+                        <div class="absolute right-0 top-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl"></div>
+                        <div><p class="text-xs opacity-70 mb-1">假设项目：社区App</p><p class="text-4xl font-black tracking-tight">42.5%</p><p class="text-[10px] mt-1 font-bold">目标次日留存率</p></div>
+                        <div class="flex gap-1 items-end"><div class="w-2 h-6 bg-white/30 rounded-t animate-pulse"></div><div class="w-2 h-10 bg-white/60 rounded-t animate-pulse"></div><div class="w-2 h-12 bg-white rounded-t animate-pulse"></div></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white p-6 rounded-[2.5rem] shadow-sm step-card" onclick="openDeepDive('persona')"><i class="fas fa-users-viewfinder text-indigo-500 text-2xl mb-4"></i><h4 class="text-sm font-bold">画像分析</h4><p class="text-[10px] text-gray-400 mt-1">深度实战教程 ➔</p></div>
+                        <div class="bg-white p-6 rounded-[2.5rem] shadow-sm step-card" onclick="openDeepDive('funnel')"><i class="fas fa-funnel-dollar text-rose-500 text-2xl mb-4"></i><h4 class="text-sm font-bold">转化漏斗</h4><p class="text-[10px] text-gray-400 mt-1">诊断流失原因 ➔</p></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderInterview() {
+            const content = document.getElementById('mainContent');
+            let html = `
+                <div class="pt-2 animate-slide-up pb-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-bold">面试通关宝典</h2>
+                        <span class="text-[10px] bg-indigo-100 text-indigo-600 font-bold px-2 py-1 rounded-full">共20题</span>
+                    </div>
+                    <p class="text-xs text-gray-400 mb-6 font-medium">点击展开专家级“解题套路”</p>
+                    <div class="space-y-4">
+            `;
+            interviewData.forEach((item, index) => {
+                html += `
+                    <div class="faq-item bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden" onclick="this.classList.toggle('active')">
+                        <div class="p-5 flex justify-between items-center cursor-pointer">
+                            <h4 class="text-[13px] font-bold text-gray-700 pr-6 leading-tight">${index + 1}. ${item.q}</h4>
+                            <i class="fas fa-chevron-down text-gray-300 text-[10px] faq-icon transition-transform"></i>
+                        </div>
+                        <div class="faq-answer px-6 pb-6">
+                            <div class="pt-4 border-t border-dashed border-gray-100">
+                                <span class="inline-block bg-indigo-50 text-indigo-600 text-[9px] font-black px-2 py-0.5 rounded-full mb-3 uppercase tracking-wider">Answer Strategy</span>
+                                <p class="text-[12px] text-gray-500 leading-relaxed">${item.a}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            content.innerHTML = html + `</div><div class="mt-8 p-6 bg-indigo-900 text-white rounded-[2rem] text-center"><h5 class="text-sm font-bold mb-2">💡 面试终极心法</h5><p class="text-[10px] opacity-80 leading-relaxed">面试官不仅要听结果，更要看你的逻辑：<br>“现状 -> 分析 -> 策略 -> 结果 -> 沉淀”</p></div></div>`;
+        }
+
+        function renderProfile() {
+            document.getElementById('mainContent').innerHTML = `
+                <div class="pt-10 flex flex-col items-center animate-slide-up">
+                    <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 p-1 mb-6 shadow-xl">
+                        <div class="w-full h-full rounded-full bg-white flex items-center justify-center text-4xl">🧑‍🚀</div>
+                    </div>
+                    <h2 class="text-2xl font-black text-gray-800">准运营专家</h2>
+                    <p class="text-sm text-gray-400 mt-1 font-medium">已解锁 ${completed.size} / ${stages.length} 核心成就</p>
+                    <div class="w-full mt-10 space-y-4">
+                        <div class="bg-white p-5 rounded-3xl flex justify-between items-center shadow-sm">
+                            <div class="flex items-center gap-3"><div class="w-10 h-10 bg-yellow-50 text-yellow-500 rounded-xl flex items-center justify-center"><i class="fas fa-trophy"></i></div><span class="text-sm font-bold text-gray-700">成就勋章墙</span></div>
+                            <i class="fas fa-chevron-right text-gray-200"></i>
+                        </div>
+                        <div class="bg-white/50 p-5 rounded-3xl flex justify-between items-center" onclick="resetProgress()">
+                            <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">重置所有学习进度</span>
+                            <i class="fas fa-redo-alt text-gray-300 text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- HELPERS ---
+        function openModal(id) {
+            const stage = stages.find(s => s.id === id);
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <div class="flex justify-between items-start mb-8">
+                    <div><span class="text-[10px] font-black text-indigo-500 uppercase tracking-tighter">${stage.level}</span><h3 class="text-2xl font-black text-gray-800">${stage.title}</h3></div>
+                    <button onclick="closeModal()" class="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center text-gray-300"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="space-y-6 mb-8">${stage.topics.map(t => `<div class="p-6 bg-gray-50 rounded-[2rem] border border-gray-100 shadow-inner"><h4 class="text-sm font-black text-indigo-600 mb-2">${t.name}</h4><p class="text-[13px] text-gray-500 leading-relaxed">${t.detail}</p></div>`).join('')}</div>
+                <button onclick="toggleComplete(${stage.id})" class="w-full py-5 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl active:scale-95 transition-all ${completed.has(stage.id) ? 'bg-gray-100 text-gray-400' : 'bg-indigo-600 text-white'}">${completed.has(stage.id) ? '已学完 · 取消标记' : '我已掌握 · 开启下一关'}</button>
+            `;
+            overlay.classList.remove('hidden');
+            setTimeout(() => content.classList.remove('translate-y-full'), 10);
+        }
+
+        function openDeepDive(type) {
+            const data = dataDetails[type];
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            content.innerHTML = `
+                <div class="flex justify-between items-start mb-8">
+                    <div><h3 class="text-2xl font-black text-gray-800">${data.title}</h3><p class="text-xs text-indigo-500 font-bold mt-1 uppercase tracking-widest">${data.subtitle}</p></div>
+                    <button onclick="closeModal()" class="w-10 h-10 bg-gray-50 rounded-full flex items-center justify-center text-gray-300"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="space-y-4 mb-8">${data.sections.map(s => `<div class="p-6 bg-white rounded-3xl border border-gray-100 shadow-sm analysis-detail-card"><h4 class="font-black text-gray-800 text-sm mb-2">${s.h}</h4><p class="text-[13px] text-gray-500 leading-relaxed">${s.p}</p></div>`).join('')}</div>
+                <button onclick="closeModal()" class="w-full py-5 bg-gray-900 text-white rounded-2xl font-black text-sm shadow-xl">返回看板</button>
+            `;
+            overlay.classList.remove('hidden');
+            setTimeout(() => content.classList.remove('translate-y-full'), 10);
+        }
+
+        function closeModal() {
+            document.getElementById('modalContent').classList.add('translate-y-full');
+            setTimeout(() => document.getElementById('modalOverlay').classList.add('hidden'), 300);
+        }
+
+        function toggleComplete(id) {
+            completed.has(id) ? completed.delete(id) : completed.add(id);
+            localStorage.setItem('userOps_full_progress_v2', JSON.stringify([...completed]));
+            updateProgress(); renderHome(); closeModal();
+        }
+
+        function updateProgress() {
+            const ratio = completed.size / stages.length;
+            const ring = document.getElementById('headerProgress');
+            if(ring) ring.style.strokeDashoffset = 175.9 * (1 - ratio);
+            const lbl = document.getElementById('percentLabel');
+            if(lbl) lbl.innerText = `${Math.round(ratio * 100)}%`;
+        }
+
+        function resetProgress() {
+            if(confirm("确定要重置所有学习进度吗？")) {
+                completed.clear();
+                localStorage.removeItem('userOps_full_progress_v2');
+                updateProgress(); router('home');
+            }
+        }
+
+        window.onload = () => { router('home'); updateProgress(); };
+    </script>
+
+    <style>
+        @keyframes slide-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slide-up 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+    </style>
+</body>
+</html>
